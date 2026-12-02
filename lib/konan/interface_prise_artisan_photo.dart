@@ -7,23 +7,19 @@ import 'package:cnmci/konan/beans/stats_bean_manager.dart';
 import 'package:cnmci/konan/model/derniere_operation.dart';
 import 'package:cnmci/konan/model/enrolement_paiement.dart';
 import 'package:cnmci/konan/model/parametre.dart';
-import 'package:cnmci/konan/repositories/artisan_repository.dart';
 import 'package:cnmci/konan/services.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:fluttertoast/fluttertoast.dart';
-import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart';
 
-import '../getxcontroller/artisan_controller_x.dart';
 import '../main.dart';
 import 'beans/message_response.dart';
 import 'model/artisan.dart';
 import 'objets/constants.dart';
-import 'package:geolocator/geolocator.dart';
 
 class InterfacePriseArtisanPhoto extends StatefulWidget {
   const InterfacePriseArtisanPhoto({Key? key}) : super(key: key);
@@ -84,6 +80,7 @@ class _InterfacePriseArtisanPhoto extends State<InterfacePriseArtisanPhoto> with
 
   double _currentDiscreteSliderValue = gpsPrecisionAccuracyMin;
   int offlineMode = 0;
+  static const double idCardAspectRatio = 85.6 / 53.98;
 
 
   // METHODS :
@@ -160,6 +157,14 @@ class _InterfacePriseArtisanPhoto extends State<InterfacePriseArtisanPhoto> with
     if(_cameraController != null && _cameraController?.value.isInitialized == true){
       _cameraController!.dispose();
     }
+  }
+
+  Rect _calculateOverlayRect(Size screenSize) {
+    final double cardWidth = screenSize.width * 0.88; // 88% de la largeur de l'écran
+    final double cardHeight = cardWidth / idCardAspectRatio;
+    final double left = (screenSize.width - cardWidth) / 2;
+    final double top = (screenSize.height - cardHeight) / 2;
+    return Rect.fromLTWH(left, top, cardWidth, cardHeight);
   }
 
   @override
@@ -267,7 +272,7 @@ class _InterfacePriseArtisanPhoto extends State<InterfacePriseArtisanPhoto> with
               )
           )
       ),
-      
+
       Container(
         width: MediaQuery.of(context).size.width,
         padding: const EdgeInsets.only(left: 10, right: 10, top: 30),
@@ -1393,7 +1398,8 @@ class _InterfacePriseArtisanPhoto extends State<InterfacePriseArtisanPhoto> with
               "optin_sms": artisanToManage.optinSms == 1 ? true : false,
               "optin_whatsapp": 0,
               "regime_fiscal": artisanToManage.regimeFiscal,
-              "qualification": artisanToManage.qualification
+              "qualification": artisanToManage.qualification,
+              "nni": artisanToManage.nni
             })
         ).timeout(const Duration(seconds: timeOutValueEntite));
 
@@ -1474,7 +1480,8 @@ class _InterfacePriseArtisanPhoto extends State<InterfacePriseArtisanPhoto> with
               print: artisanToManage.print,
               synchronized: 1,
               confirmationLivraison: artisanToManage.confirmationLivraison,
-              photoSignatureLivraison: artisanToManage.photoSignatureLivraison
+              photoSignatureLivraison: artisanToManage.photoSignatureLivraison,
+              nni: artisanToManage.nni
           );
           if(setOriginFromCallArtisan == 0) {
             if(artisanToManage.id == 0){
@@ -1649,7 +1656,8 @@ class _InterfacePriseArtisanPhoto extends State<InterfacePriseArtisanPhoto> with
         print: artisanToManage.print,
         synchronized: 0, // Means to SYNCHRONIZE
         confirmationLivraison: artisanToManage.confirmationLivraison,
-        photoSignatureLivraison: artisanToManage.photoSignatureLivraison
+        photoSignatureLivraison: artisanToManage.photoSignatureLivraison,
+      nni: artisanToManage.nni
     );
     // KEEP :
     artisanControllerX.addItem(artisan);

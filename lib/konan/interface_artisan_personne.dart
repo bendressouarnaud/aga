@@ -93,6 +93,7 @@ class _InterfaceArtisanPersonne extends State<InterfaceArtisanPersonne> with Wid
   TextEditingController comptebancaireController = TextEditingController();
   TextEditingController typeDeCompteController = TextEditingController();
   TextEditingController chiffreAffaireController = TextEditingController();
+  TextEditingController nniController = TextEditingController();
   TextEditingController leTypeDocumentController = TextEditingController();
   TextEditingController pieceDelivreController = TextEditingController();
   TextEditingController cnpsController = TextEditingController();
@@ -389,7 +390,8 @@ class _InterfaceArtisanPersonne extends State<InterfaceArtisanPersonne> with Wid
             "optin_sms": optinSms ? true : false,
             "optin_whatsapp": 0,
             "regime_fiscal": leRegimeFiscal.id,
-            "qualification": qualificationController.text
+            "qualification": qualificationController.text,
+            "nni": nniController.text
           })
       ).timeout(const Duration(seconds: timeOutValue));
 
@@ -471,7 +473,8 @@ class _InterfaceArtisanPersonne extends State<InterfaceArtisanPersonne> with Wid
             print: widget.lArtisan!.print,
             synchronized: widget.lArtisan!.synchronized,
             confirmationLivraison: widget.lArtisan!.confirmationLivraison,
-            photoSignatureLivraison: widget.lArtisan!.photoSignatureLivraison
+            photoSignatureLivraison: widget.lArtisan!.photoSignatureLivraison,
+            nni: nniController.text
         );
         if(setOriginFromCallArtisan == 0) {
           artisanToManage = artisan;
@@ -603,7 +606,8 @@ class _InterfaceArtisanPersonne extends State<InterfaceArtisanPersonne> with Wid
       print: widget.lArtisan == null ? 0 : widget.lArtisan!.print,
         synchronized: widget.lArtisan == null ? 0 : widget.lArtisan!.synchronized,
         confirmationLivraison: widget.lArtisan == null ? 0 : widget.lArtisan!.confirmationLivraison,
-        photoSignatureLivraison: widget.lArtisan == null ? '' : widget.lArtisan!.photoSignatureLivraison
+        photoSignatureLivraison: widget.lArtisan == null ? '' : widget.lArtisan!.photoSignatureLivraison,
+        nni: nniController.text
     );
 
     final result = await Navigator.push(context,
@@ -732,6 +736,8 @@ class _InterfaceArtisanPersonne extends State<InterfaceArtisanPersonne> with Wid
       // Optin :
       optinSms = widget.lArtisan!.optinSms == 1;
       optinEmail = widget.lArtisan!.optinMail == 1;
+      // NNI
+      nniController.text = widget.lArtisan!.nni;
     }
     else {
       leCrm = pickAppropriateCrm();
@@ -811,6 +817,8 @@ class _InterfaceArtisanPersonne extends State<InterfaceArtisanPersonne> with Wid
       activitePrincipaleController.text = lActivitePrincipale.libelle;
       activiteSecondaireController.text = '';
       villeCommuneController.text = laVilleCommune.libelle;
+      // NNI
+      nniController.text = "";
     }
     filtrerDepartement();
   }
@@ -1049,7 +1057,8 @@ class _InterfaceArtisanPersonne extends State<InterfaceArtisanPersonne> with Wid
                     (datePieceController.text.isEmpty || numeroPieceIdentiteController.text.isEmpty)) ||
                     contact1Controller.text.trim().isEmpty || chiffreAffaireController.text.trim().isEmpty ||
                     (laCommune.id == 1 && lieuNaissanceAutreController.text.trim().isEmpty) ||
-                    (leStatutArtisan.id == 1 && numeroRegistreController.text.trim().isEmpty)
+                    (leStatutArtisan.id == 1 && numeroRegistreController.text.trim().isEmpty) ||
+                    (leTypeDocument.id == 1 && nniController.text.trim().length < 11)
                 ){
                   displayToast('Veuillez renseigner les champs principaux');
                   return;
@@ -2045,6 +2054,54 @@ class _InterfaceArtisanPersonne extends State<InterfaceArtisanPersonne> with Wid
                 )
               )
             ],
+          )
+      ),
+      Visibility(
+        visible: leTypeDocument.id == 1,
+        child: Container(
+              alignment: Alignment.topLeft,
+              //margin: EdgeInsets.only(top: 20, left: 10),
+              width: MediaQuery.of(context).size.width,
+              padding: const EdgeInsets.only(left: 10, right: 10, top: 20),
+              child: SizedBox(
+                //width: (MediaQuery.of(context).size.width / 2) - 20,
+                child: TextField(
+                  maxLength: 11,
+                  onChanged: (value) {
+                    setState(() {
+                      nniController.text = value;
+                    });
+                  },
+                  keyboardType: TextInputType.phone,
+                  controller: nniController,
+                  decoration: InputDecoration(
+                    enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: nniController.text.trim().isEmpty ?
+                      Colors.red : Colors.black, width: 1.0),
+                    ),
+                    border: OutlineInputBorder(),
+                    labelText: 'NNI',
+                  ),
+                  style: const TextStyle(
+                      height: 1.5
+                  ),
+                  textAlignVertical: TextAlignVertical.bottom,
+                  textAlign: TextAlign.center,
+                  textInputAction: TextInputAction.next,
+                ),
+              )
+          ),
+      ),
+      Visibility(
+          visible: leTypeDocument.id == 1 && nniController.text.length < 11 ,
+          child: Container(
+              padding: const EdgeInsets.only(left: 10, right: 10, top: 10),
+              child: Text('Le NNI est composé de 11 chiffres',
+                style: TextStyle(
+                    color: Colors.red,
+                    fontWeight: FontWeight.bold
+                ),
+              )
           )
       ),
       Visibility(

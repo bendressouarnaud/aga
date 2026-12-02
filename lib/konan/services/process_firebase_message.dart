@@ -108,7 +108,8 @@ class FirebaseProcessMessage{
               print: artisan.print,
                 synchronized: artisan.synchronized,
                 confirmationLivraison: artisan.confirmationLivraison,
-                photoSignatureLivraison: artisan.photoSignatureLivraison
+                photoSignatureLivraison: artisan.photoSignatureLivraison,
+                nni: artisan.nni
             );
             //
             artisanControllerX.updateData(updateArtisan);
@@ -412,7 +413,8 @@ class FirebaseProcessMessage{
                 print: int.parse(message.data['print']),
                 synchronized: artisan.synchronized,
                 confirmationLivraison: artisan.confirmationLivraison,
-                photoSignatureLivraison: artisan.photoSignatureLivraison
+                photoSignatureLivraison: artisan.photoSignatureLivraison,
+                nni: artisan.nni
             );
             //
             artisanControllerX.updateData(updateArtisan);
@@ -564,7 +566,8 @@ class FirebaseProcessMessage{
                 print: artisan.print,
                 synchronized: artisan.synchronized,
                 confirmationLivraison: artisan.confirmationLivraison,
-                photoSignatureLivraison: artisan.photoSignatureLivraison
+                photoSignatureLivraison: artisan.photoSignatureLivraison,
+                nni: artisan.nni
             );
             //
             artisanControllerX.updateData(updateArtisan);

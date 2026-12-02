@@ -1,7 +1,9 @@
+import 'package:cnmci/main.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get_state_manager/src/simple/get_state.dart';
 import 'package:intl/intl.dart';
+import 'package:money_formatter/money_formatter.dart';
 
 import '../getxcontroller/enrolement_paiement_controller_x.dart';
 
@@ -10,13 +12,19 @@ class InterfaceMainWidgetWelcome extends StatelessWidget {
 
   int encaissementDuJour = 0;
   int encaissementDuJourDHier = 0;
-  int encaissementObjectif = 100000;
+  int encaissementObjectif = globalUser!.profil == "ROLE_AGENT_CONTROLE_ASSERMENTE" ? 350000 : 100000;
 
   // This widget is the root of your application.
   bool checkDateTime(DateTime currentDateTime, DateTime fromDatabase){
     return currentDateTime.year == fromDatabase.year &&
         currentDateTime.month == fromDatabase.month &&
         currentDateTime.day == fromDatabase.day;
+  }
+
+  String formatValue(int price) {
+    MoneyFormatter fmf = MoneyFormatter(amount: price.toDouble());
+    //
+    return fmf.output.withoutFractionDigits;
   }
 
   @override
@@ -112,10 +120,11 @@ class InterfaceMainWidgetWelcome extends StatelessWidget {
                                             Icons.trending_flat_rounded,
                                             color: Colors.black45,
                                           ),
-                                          SizedBox(width: 10.0),
+                                          SizedBox(width: 5.0),
                                           Text(
                                             '+$pourcentageBrutePaiement%',
                                             style: TextStyle(
+                                              fontSize: 10.0,
                                               color: Colors.black45,
                                               fontWeight: FontWeight.bold,
                                             ),
@@ -171,7 +180,7 @@ class InterfaceMainWidgetWelcome extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'Objectif quotidien : 100 000 FCFA',
+                              'Objectif quotidien : ${formatValue(encaissementObjectif)} FCFA',
                               style: TextStyle(
                                 color: Colors.blue[100],
                                 fontSize: 12.0,

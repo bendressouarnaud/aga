@@ -240,7 +240,8 @@ class _InterfaceViewArtisan extends State<InterfaceViewArtisan>{
             print: artisanToManage.print,
             synchronized: 1,
             confirmationLivraison: paymentLivraisonStatus.confirmationLivraison,
-            photoSignatureLivraison: artisanToManage.photoSignatureLivraison
+            photoSignatureLivraison: artisanToManage.photoSignatureLivraison,
+          nni: artisanToManage.nni
         );
         artisanControllerX.updateData(updateArtisan);
         flagSendData = false;

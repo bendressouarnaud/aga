@@ -125,7 +125,8 @@ class _CustomLinearProgressIndicatorState extends State<CustomLinearProgressIndi
               "optin_whatsapp": 0,
               "regime_fiscal": artisan.regimeFiscal,
               "qualification": artisan.qualification,
-              "synchronisation": 1
+              "synchronisation": 1,
+              "nni": artisan.nni
             })
         ).timeout(const Duration(seconds: timeOutValueEntite));
 
@@ -207,7 +208,8 @@ class _CustomLinearProgressIndicatorState extends State<CustomLinearProgressIndi
               synchronized: 1,
 
               confirmationLivraison: artisan.confirmationLivraison,
-              photoSignatureLivraison: artisan.photoSignatureLivraison
+              photoSignatureLivraison: artisan.photoSignatureLivraison,
+            nni: artisan.nni
           );
           // Persist the new ONE :
           artisanControllerX.addItem(artisanNew);

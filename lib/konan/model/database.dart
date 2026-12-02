@@ -10,7 +10,7 @@ class DatabaseHelper {
   static const _databaseName = "cmci.db";
 
   // Increment this version when you need to change the schema.
-  static final _databaseVersion = 10;
+  static final _databaseVersion = 11;
 
 
   // Make this a singleton class.
@@ -93,6 +93,10 @@ class DatabaseHelper {
 
       case 10:
         await _addEnrolementPaiement(db);
+        break;
+
+      case 11:
+        await _addNni(db);
         break;
 
       default:
@@ -186,6 +190,11 @@ class DatabaseHelper {
         'millisecondes INTEGER, montant INTEGER)');
     await db.execute('CREATE TABLE derniere_operation (id INTEGER PRIMARY KEY AUTOINCREMENT, '
         'libelle TEXT, detail TEXT, action INTEGER, requester_id INTEGER, requester_type TEXT, millisecondes INTEGER)');
+  }
+
+  Future _addNni(Database db) async {
+    // enrolement_paiement
+    await db.execute('ALTER TABLE artisan ADD COLUMN nni TEXT');
   }
 
   Future _createDatabase(Database db) async {

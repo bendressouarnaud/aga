@@ -11,8 +11,8 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-val flutterVersionCode = 70
-val flutterVersionName = "1.2.1"
+val flutterVersionCode = 73
+val flutterVersionName = "1.2.4"
 
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")

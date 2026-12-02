@@ -98,10 +98,11 @@ class InterfaceMainWidgetFeature extends StatelessWidget {
                                                     Icons.trending_flat,
                                                     color: Colors.black45,
                                                   ),
-                                                  SizedBox(width: 10.0),
+                                                  SizedBox(width: 5.0),
                                                   Text(
                                                     '+$pourcentageBruteArtisan%',
                                                     style: TextStyle(
+                                                      fontSize: 10.0,
                                                       color: Colors.black45,
                                                       fontWeight: FontWeight.bold,
                                                     ),
@@ -198,10 +199,11 @@ class InterfaceMainWidgetFeature extends StatelessWidget {
                                                   Icons.trending_up : Icons.trending_flat_outlined,
                                                     color: Colors.black45,
                                                   ),
-                                                  SizedBox(width: 10.0),
+                                                  SizedBox(width: 5.0),
                                                   Text(
                                                     '+$pourcentageBruteApprenti%',
                                                     style: TextStyle(
+                                                      fontSize: 10.0,
                                                       color: Colors.black45,
                                                       fontWeight: FontWeight.bold,
                                                     ),
@@ -303,10 +305,11 @@ class InterfaceMainWidgetFeature extends StatelessWidget {
                                                   Icons.trending_up : Icons.trending_flat_outlined,
                                                     color: Colors.black45,
                                                   ),
-                                                  SizedBox(width: 10.0),
+                                                  SizedBox(width: 5.0),
                                                   Text(
                                                     '+$pourcentageBruteCompagnon%',
                                                     style: TextStyle(
+                                                      fontSize: 10.0,
                                                       color: Colors.black45,
                                                       fontWeight: FontWeight.bold,
                                                     ),
@@ -404,10 +407,11 @@ class InterfaceMainWidgetFeature extends StatelessWidget {
                                                   Icons.trending_up : Icons.trending_flat_outlined,
                                                     color: Colors.black45,
                                                   ),
-                                                  SizedBox(width: 10.0),
+                                                  SizedBox(width: 5.0),
                                                   Text(
                                                     '+$pourcentageBruteEntreprise%',
                                                     style: TextStyle(
+                                                      fontSize: 10.0,
                                                       color: Colors.black45,
                                                       fontWeight: FontWeight.bold,
                                                     ),
@@ -513,10 +517,11 @@ class InterfaceMainWidgetFeature extends StatelessWidget {
                                                     Icons.trending_flat_rounded,
                                                     color: Colors.black45,
                                                   ),
-                                                  SizedBox(width: 10.0),
+                                                  SizedBox(width: 5.0),
                                                   Text(
                                                     '+$pourcentageBruteEnrolement%',
                                                     style: TextStyle(
+                                                      fontSize: 10.0,
                                                       color: Colors.black45,
                                                       fontWeight: FontWeight.bold,
                                                     ),
@@ -618,10 +623,11 @@ class InterfaceMainWidgetFeature extends StatelessWidget {
                                                     Icons.trending_flat_rounded,
                                                     color: Colors.black45,
                                                   ),
-                                                  SizedBox(width: 10.0),
+                                                  SizedBox(width: 5.0),
                                                   Text(
                                                     '+$pourcentageBrutePaiement%',
                                                     style: TextStyle(
+                                                      fontSize: 10.0,
                                                       color: Colors.black45,
                                                       fontWeight: FontWeight.bold,
                                                     ),

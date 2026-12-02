@@ -248,7 +248,8 @@ class _InterfaceEntreprise extends State<InterfaceEntreprise> with WidgetsBindin
   final lesFormesJuridiques = [
     GenericData(libelle: 'SARL', id: 1),
     GenericData(libelle: 'Sté copérative', id: 2),
-    GenericData(libelle: 'GIE', id: 3)
+    GenericData(libelle: 'GIE', id: 3),
+    GenericData(libelle: 'SARLU', id: 4)
   ];
   // REGIME FISCAUX
   final lesRegimesFiscaux = [

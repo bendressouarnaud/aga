@@ -768,7 +768,8 @@ class _InterfaceViewEntity extends State<InterfaceViewEntity> {
         synchronized: 1,
 
         confirmationLivraison: 0,
-        photoSignatureLivraison: ''
+        photoSignatureLivraison: '',
+      nni: ''
     );
   }
 

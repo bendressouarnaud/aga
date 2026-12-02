@@ -19,6 +19,7 @@ import '../main.dart';
 import 'factorise_widgets/custom_linear_progress_indicator.dart';
 import 'historique/historique_artisan.dart';
 import 'interface_controle_manager.dart';
+import 'interface_displaying_users.dart';
 import 'interface_parametre.dart';
 import 'model/parametre.dart';
 
@@ -265,6 +266,29 @@ class _InterfaceAccueil extends State<InterfaceAccueil> {
                   );
                 },
                 icon: const Icon(Icons.settings, color: Colors.blue)
+            ),
+            Visibility(
+                visible: globalUser!.profil == "ROLE_SUPER_ADMIN",
+                child: PopupMenuButton(
+                  itemBuilder: (ctx) => [
+                    PopupMenuItem(
+                      onTap: () {
+                        Navigator.push(context,
+                            MaterialPageRoute(builder: (context) {
+                              return InterfaceDisplayingUsers();
+                            })
+                        );
+                      },
+                      child: Row(
+                        children: [
+                          Icon(Icons.people_alt_outlined, color: Colors.black,),
+                          SizedBox(width: 20,),
+                          Text('Utilisateur'),
+                        ],
+                      ),
+                    )
+                  ],
+                )
             )
           ],
         ),

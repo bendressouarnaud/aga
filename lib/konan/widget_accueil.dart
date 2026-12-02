@@ -1,22 +1,7 @@
-import 'dart:convert';
-
-import 'package:cnmci/getxcontroller/apprenti_controller_x.dart';
-import 'package:cnmci/getxcontroller/artisan_controller_x.dart';
-import 'package:cnmci/getxcontroller/compagnon_controller_x.dart';
-import 'package:cnmci/getxcontroller/entreprise_controller_x.dart';
 import 'package:cnmci/konan/interface_main_widget_feature.dart';
 import 'package:cnmci/konan/interface_main_widget_last_operation.dart';
 import 'package:cnmci/konan/interface_main_widget_welcome.dart';
-import 'package:cnmci/konan/repositories/user_repository.dart';
-import 'package:cnmci/konan/services.dart';
-import 'package:cnmci/main.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:get/get.dart';
-import 'package:http/http.dart';
-
-import 'model/user.dart';
-import 'objets/constants.dart';
 
 class WidgetAccueil extends StatefulWidget {
   WidgetAccueil({Key? key}) : super(key: key);

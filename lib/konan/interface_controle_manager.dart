@@ -46,9 +46,20 @@ class _InterfaceControleManager extends State<InterfaceControleManager> {
   bool flagServerResponse = false;
   List<StatsBeanManager> liste = [];
   int scope = 2;
+  //
+  late Future<List<StatsBean>> _statsBean;
+  late Future<List<DailyPaymentBean>> _dailyPaymentBean;
 
 
   // METHODS :
+  @override
+  void initState() {
+    super.initState();
+
+    _statsBean = getStatsBean();
+    _dailyPaymentBean = getDailyPayment();
+  }
+
   String formatValue(int price) {
     MoneyFormatter fmf = MoneyFormatter(amount: price.toDouble());
     //
@@ -215,348 +226,392 @@ class _InterfaceControleManager extends State<InterfaceControleManager> {
 
       body: (globalUser!.profil != "ROLE_AGENT_ENROLEMENT" &&
           globalUser!.profil != "ROLE_AGENT_CONTROLE") ? <Widget>[
-        FutureBuilder(
-          future: Future.wait([getStatsBean(), getDailyPayment()]),
-          builder: (BuildContext context, AsyncSnapshot<dynamic> snapshot){
-            if(snapshot.connectionState == ConnectionState.done && snapshot.hasData){
-              // Process DATA from there :
-              List<StatsBean> pickedData = snapshot.data[0];
-              // Daily PAYMENT :
-              pickedDailyPayment = snapshot.data[1];
-              var listeTamp = pickedDailyPayment.map((p) => p.total).toList();
-              listeTamp.sort();
-              maxAmount = listeTamp.last;
-              tranche = (maxAmount / 2);
-              maxAmountString = (maxAmount * 10).toString();
+        SingleChildScrollView(
+            child: Column(
+              children: [
+                FutureBuilder(
+                  future: _dailyPaymentBean,
+                  builder: (context, snapshot) {
+                    if (snapshot.hasData) {
 
-              return SingleChildScrollView(
-                child: Column(
-                  children: [
-                    SizedBox(
-                      height: 30,
-                    ),
-                    Text(textProgression,
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.brown,
-                      fontSize: 16
-                    ),),
-                    AspectRatio(
-                      aspectRatio: 1.70,
-                      child: Padding(
-                        padding: const EdgeInsets.only(
-                          right: 18,
-                          left: 12,
-                          top: 24,
-                          bottom: 12,
-                        ),
-                        child: LineChart(
-                            mainData()
-                        ),
-                      ),
-                    ),
-                    SizedBox(
-                      height: 40,
-                    ),
-                    Text('Résumé des statistiques',
-                      style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          color: Colors.brown,
-                          fontSize: 16
-                      ),
-                    ),
-                    SizedBox(
-                      height: 10,
-                    ),
-                    ListView.builder(
-                        physics: const NeverScrollableScrollPhysics(),
-                        scrollDirection: Axis.vertical,
-                        shrinkWrap: true,
-                        itemCount: pickedData.length,
-                        itemBuilder: (BuildContext context, int index) {
-                          return Container(
-                            width: MediaQuery.of(context).size.width ,
-                            padding: EdgeInsets.all(7),
-                            margin: EdgeInsets.all(7),
-                            decoration: BoxDecoration(
-                                color: Colors.grey[300],
-                                borderRadius: BorderRadius.circular(8.0)
+                      pickedDailyPayment = snapshot.data!;
+                      var listeTamp = pickedDailyPayment.map((p) => p.total).toList();
+                      listeTamp.sort();
+                      maxAmount = listeTamp.last;
+                      tranche = (maxAmount / 2);
+                      maxAmountString = (maxAmount * 10).toString();
+
+                      return Column(
+                        children: [
+                          SizedBox(
+                            height: 30,
+                          ),
+                          Text(textProgression,
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.brown,
+                                fontSize: 16
+                            ),),
+                          AspectRatio(
+                            aspectRatio: 1.70,
+                            child: Padding(
+                              padding: const EdgeInsets.only(
+                                right: 18,
+                                left: 12,
+                                top: 24,
+                                bottom: 12,
+                              ),
+                              child: LineChart(
+                                  mainData()
+                              ),
                             ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
+                          )
+                        ],
+                      );
+                    }
+                    return Visibility(
+                        visible: false,
+                        child: Center(
+                          child: CircularProgressIndicator(),
+                        )
+                    );
+                  },
+                ),
+                FutureBuilder(
+                  future: _statsBean,
+                  builder: (context, snapshot) {
+                    if (snapshot.hasData) {
+                      // Process DATA from there :
+                      List<StatsBean> pickedData = snapshot.data!;
+                      return Column(
+                        children: [
+                          SizedBox(
+                            height: 40,
+                          ),
+                          Text('Résumé des statistiques',
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.brown,
+                                fontSize: 16
+                            ),
+                          ),
+                          SizedBox(
+                            height: 10,
+                          ),
+                          ListView.builder(
+                              physics: const NeverScrollableScrollPhysics(),
+                              scrollDirection: Axis.vertical,
+                              shrinkWrap: true,
+                              itemCount: pickedData.length,
+                              itemBuilder: (BuildContext context, int index) {
+                                return Container(
+                                  width: MediaQuery.of(context).size.width ,
+                                  padding: EdgeInsets.all(7),
+                                  margin: EdgeInsets.all(7),
+                                  decoration: BoxDecoration(
+                                      color: Colors.grey[300],
+                                      borderRadius: BorderRadius.circular(8.0)
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
 
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(pickedData[index].libelle,
-                                      style: TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.bold
-                                      ),
-                                    ),
-                                    Row(
-                                      children: [
-                                        Text(formatValue(pickedData[index].population),
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(pickedData[index].libelle,
                                             style: TextStyle(
-                                                fontSize: 18,
+                                                fontSize: 20,
                                                 fontWeight: FontWeight.bold
-                                            )),
-                                        SizedBox(
-                                          width: 10,
-                                        ),
-                                        getAppropriateIcon(pickedData[index].libelle)
-                                      ],
-                                    )
-                                  ],
-                                ),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text('Frais attendus',
-                                      style: TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.bold
-                                      ),),
-                                    Text('${formatValue(pickedData[index].attendu)} f',
-                                        style: TextStyle(
-                                            fontSize: 18,
-                                            fontWeight: FontWeight.bold
-                                        )),
-                                  ],
-                                ),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text('Frais réglés',
-                                      style: TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.bold
-                                      ),),
-                                    Text('${formatValue(pickedData[index].paye)} f',
-                                        style: TextStyle(
-                                            fontSize: 18,
-                                            //fontWeight: FontWeight.bold,
-                                            color: Colors.red
-                                        )),
-                                  ],
-                                ),
-                                Divider(
-                                  height: 7,
-                                  color: Colors.brown,
-                                ),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text('Taux recouvrement',
-                                      style: TextStyle(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.bold
-                                      ),),
-                                    Row(
-                                      children: [
-                                        Text('${pickedData[index].pourcentage} %'),
-                                        SizedBox(
-                                          width: 10,
-                                        ),
-                                        Icon( pickedData[index].pourcentage < 50 ?
-                                        Icons.show_chart : Icons.stacked_line_chart,
-                                          color: pickedData[index].pourcentage < 50 ?
-                                          Colors.red : Colors.green,
-                                        )
-                                      ],
-                                    )
-                                  ],
-                                )
-                              ],
-                            ),
-                          );
-                        }
-                    )
-                  ],
+                                            ),
+                                          ),
+                                          Row(
+                                            children: [
+                                              Text(formatValue(pickedData[index].population),
+                                                  style: TextStyle(
+                                                      fontSize: 18,
+                                                      fontWeight: FontWeight.bold
+                                                  )),
+                                              SizedBox(
+                                                width: 10,
+                                              ),
+                                              getAppropriateIcon(pickedData[index].libelle)
+                                            ],
+                                          )
+                                        ],
+                                      ),
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text('Frais attendus',
+                                            style: TextStyle(
+                                                fontSize: 20,
+                                                fontWeight: FontWeight.bold
+                                            ),),
+                                          Text('${formatValue(pickedData[index].attendu)} f',
+                                              style: TextStyle(
+                                                  fontSize: 18,
+                                                  fontWeight: FontWeight.bold
+                                              )),
+                                        ],
+                                      ),
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text('Frais réglés',
+                                            style: TextStyle(
+                                                fontSize: 20,
+                                                fontWeight: FontWeight.bold
+                                            ),),
+                                          Text('${formatValue(pickedData[index].paye)} f',
+                                              style: TextStyle(
+                                                  fontSize: 18,
+                                                  //fontWeight: FontWeight.bold,
+                                                  color: Colors.red
+                                              )),
+                                        ],
+                                      ),
+                                      Divider(
+                                        height: 7,
+                                        color: Colors.brown,
+                                      ),
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text('Taux recouvrement',
+                                            style: TextStyle(
+                                                fontSize: 20,
+                                                fontWeight: FontWeight.bold
+                                            ),),
+                                          Row(
+                                            children: [
+                                              Text('${pickedData[index].pourcentage} %'),
+                                              SizedBox(
+                                                width: 10,
+                                              ),
+                                              Icon( pickedData[index].pourcentage < 50 ?
+                                              Icons.show_chart : Icons.stacked_line_chart,
+                                                color: pickedData[index].pourcentage < 50 ?
+                                                Colors.red : Colors.green,
+                                              )
+                                            ],
+                                          )
+                                        ],
+                                      )
+                                    ],
+                                  ),
+                                );
+                              }
+                          )
+                        ]
+                      );
+                    }
+                    return Center(
+                      child: Container(
+                        margin: EdgeInsets.only(top: 50),
+                        child: CircularProgressIndicator(),
+                      )
+                    );
+                  }
                 )
-              );
-            }
-            else{
-              return const Center(
-                child: CircularProgressIndicator(),
-              );
-            }
-          }
+              ]
+          )
         ),
         InterfaceControleSermente(),
         SearchEntityManager(),
         InterfaceHistoryActionTerrain()
       ][currentPageIndex] :
       <Widget>[
-        FutureBuilder(
-            future: Future.wait([getStatsBean(), getDailyPayment()]),
-            builder: (BuildContext context, AsyncSnapshot<dynamic> snapshot){
-              if(snapshot.connectionState == ConnectionState.done && snapshot.hasData){
-                // Process DATA from there :
-                List<StatsBean> pickedData = snapshot.data[0];
-                // Daily PAYMENT :
-                pickedDailyPayment = snapshot.data[1];
-                var listeTamp = pickedDailyPayment.map((p) => p.total).toList();
-                listeTamp.sort();
-                maxAmount = listeTamp.last;
-                tranche = (maxAmount / 2);
-                maxAmountString = (maxAmount * 10).toString();
+        SingleChildScrollView(
+            child: Column(
+                children: [
+                  FutureBuilder(
+                    future: _dailyPaymentBean,
+                    builder: (context, snapshot) {
+                      if (snapshot.hasData) {
 
-                return SingleChildScrollView(
-                    child: Column(
-                      children: [
-                        SizedBox(
-                          height: 30,
-                        ),
-                        Text(textProgression,
-                          style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: Colors.brown,
-                              fontSize: 16
-                          ),),
-                        AspectRatio(
-                          aspectRatio: 1.70,
-                          child: Padding(
-                            padding: const EdgeInsets.only(
-                              right: 18,
-                              left: 12,
-                              top: 24,
-                              bottom: 12,
+                        pickedDailyPayment = snapshot.data!;
+                        var listeTamp = pickedDailyPayment.map((p) => p.total).toList();
+                        listeTamp.sort();
+                        maxAmount = listeTamp.last;
+                        tranche = (maxAmount / 2);
+                        maxAmountString = (maxAmount * 10).toString();
+
+                        return Column(
+                          children: [
+                            SizedBox(
+                              height: 30,
                             ),
-                            child: LineChart(
-                                mainData()
-                            ),
-                          ),
-                        ),
-                        SizedBox(
-                          height: 40,
-                        ),
-                        Text('Résumé des statistiques',
-                          style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              color: Colors.brown,
-                              fontSize: 16
-                          ),
-                        ),
-                        SizedBox(
-                          height: 10,
-                        ),
-                        ListView.builder(
-                            physics: const NeverScrollableScrollPhysics(),
-                            scrollDirection: Axis.vertical,
-                            shrinkWrap: true,
-                            itemCount: pickedData.length,
-                            itemBuilder: (BuildContext context, int index) {
-                              return Container(
-                                width: MediaQuery.of(context).size.width ,
-                                padding: EdgeInsets.all(7),
-                                margin: EdgeInsets.all(7),
-                                decoration: BoxDecoration(
-                                    color: Colors.grey[300],
-                                    borderRadius: BorderRadius.circular(8.0)
+                            Text(textProgression,
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.brown,
+                                  fontSize: 16
+                              ),),
+                            AspectRatio(
+                              aspectRatio: 1.70,
+                              child: Padding(
+                                padding: const EdgeInsets.only(
+                                  right: 18,
+                                  left: 12,
+                                  top: 24,
+                                  bottom: 12,
                                 ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text(pickedData[index].libelle,
-                                          style: TextStyle(
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.bold
-                                          ),
-                                        ),
-                                        Row(
-                                          children: [
-                                            Text(formatValue(pickedData[index].population),
-                                                style: TextStyle(
-                                                    fontSize: 18,
-                                                    fontWeight: FontWeight.bold
-                                                )),
-                                            SizedBox(
-                                              width: 10,
-                                            ),
-                                            getAppropriateIcon(pickedData[index].libelle)
-                                          ],
-                                        )
-                                      ],
-                                    ),
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text('Frais attendus',
-                                          style: TextStyle(
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.bold
-                                          ),),
-                                        Text('${formatValue(pickedData[index].attendu)} f',
-                                            style: TextStyle(
-                                                fontSize: 18,
-                                                fontWeight: FontWeight.bold
-                                            )),
-                                      ],
-                                    ),
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text('Frais réglés',
-                                          style: TextStyle(
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.bold
-                                          ),),
-                                        Text('${formatValue(pickedData[index].paye)} f',
-                                            style: TextStyle(
-                                                fontSize: 18,
-                                                //fontWeight: FontWeight.bold,
-                                                color: Colors.red
-                                            )),
-                                      ],
-                                    ),
-                                    Divider(
-                                      height: 7,
+                                child: LineChart(
+                                    mainData()
+                                ),
+                              ),
+                            )
+                          ],
+                        );
+                      }
+                      return Visibility(
+                          visible: false,
+                          child: Center(
+                            child: CircularProgressIndicator(),
+                          )
+                      );
+                    },
+                  ),
+                  FutureBuilder(
+                      future: _statsBean,
+                      builder: (context, snapshot) {
+                        if (snapshot.hasData) {
+                          // Process DATA from there :
+                          List<StatsBean> pickedData = snapshot.data!;
+                          return Column(
+                              children: [
+                                SizedBox(
+                                  height: 40,
+                                ),
+                                Text('Résumé des statistiques',
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.bold,
                                       color: Colors.brown,
-                                    ),
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Text('Taux recouvrement',
-                                          style: TextStyle(
-                                              fontSize: 20,
-                                              fontWeight: FontWeight.bold
-                                          ),),
-                                        Row(
+                                      fontSize: 16
+                                  ),
+                                ),
+                                SizedBox(
+                                  height: 10,
+                                ),
+                                ListView.builder(
+                                    physics: const NeverScrollableScrollPhysics(),
+                                    scrollDirection: Axis.vertical,
+                                    shrinkWrap: true,
+                                    itemCount: pickedData.length,
+                                    itemBuilder: (BuildContext context, int index) {
+                                      return Container(
+                                        width: MediaQuery.of(context).size.width ,
+                                        padding: EdgeInsets.all(7),
+                                        margin: EdgeInsets.all(7),
+                                        decoration: BoxDecoration(
+                                            color: Colors.grey[300],
+                                            borderRadius: BorderRadius.circular(8.0)
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
-                                            Text('${pickedData[index].pourcentage} %'),
-                                            SizedBox(
-                                              width: 10,
+
+                                            Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text(pickedData[index].libelle,
+                                                  style: TextStyle(
+                                                      fontSize: 20,
+                                                      fontWeight: FontWeight.bold
+                                                  ),
+                                                ),
+                                                Row(
+                                                  children: [
+                                                    Text(formatValue(pickedData[index].population),
+                                                        style: TextStyle(
+                                                            fontSize: 18,
+                                                            fontWeight: FontWeight.bold
+                                                        )),
+                                                    SizedBox(
+                                                      width: 10,
+                                                    ),
+                                                    getAppropriateIcon(pickedData[index].libelle)
+                                                  ],
+                                                )
+                                              ],
                                             ),
-                                            Icon( pickedData[index].pourcentage < 50 ?
-                                            Icons.show_chart : Icons.stacked_line_chart,
-                                              color: pickedData[index].pourcentage < 50 ?
-                                              Colors.red : Colors.green,
+                                            Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text('Frais attendus',
+                                                  style: TextStyle(
+                                                      fontSize: 20,
+                                                      fontWeight: FontWeight.bold
+                                                  ),),
+                                                Text('${formatValue(pickedData[index].attendu)} f',
+                                                    style: TextStyle(
+                                                        fontSize: 18,
+                                                        fontWeight: FontWeight.bold
+                                                    )),
+                                              ],
+                                            ),
+                                            Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text('Frais réglés',
+                                                  style: TextStyle(
+                                                      fontSize: 20,
+                                                      fontWeight: FontWeight.bold
+                                                  ),),
+                                                Text('${formatValue(pickedData[index].paye)} f',
+                                                    style: TextStyle(
+                                                        fontSize: 18,
+                                                        //fontWeight: FontWeight.bold,
+                                                        color: Colors.red
+                                                    )),
+                                              ],
+                                            ),
+                                            Divider(
+                                              height: 7,
+                                              color: Colors.brown,
+                                            ),
+                                            Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                              children: [
+                                                Text('Taux recouvrement',
+                                                  style: TextStyle(
+                                                      fontSize: 20,
+                                                      fontWeight: FontWeight.bold
+                                                  ),),
+                                                Row(
+                                                  children: [
+                                                    Text('${pickedData[index].pourcentage} %'),
+                                                    SizedBox(
+                                                      width: 10,
+                                                    ),
+                                                    Icon( pickedData[index].pourcentage < 50 ?
+                                                    Icons.show_chart : Icons.stacked_line_chart,
+                                                      color: pickedData[index].pourcentage < 50 ?
+                                                      Colors.red : Colors.green,
+                                                    )
+                                                  ],
+                                                )
+                                              ],
                                             )
                                           ],
-                                        )
-                                      ],
-                                    )
-                                  ],
-                                ),
-                              );
-                            }
-                        )
-                      ],
-                    )
-                );
-              }
-              else{
-                return const Center(
-                  child: CircularProgressIndicator(),
-                );
-              }
-            }
+                                        ),
+                                      );
+                                    }
+                                )
+                              ]
+                          );
+                        }
+                        return Center(
+                            child: Container(
+                              margin: EdgeInsets.only(top: 50),
+                              child: CircularProgressIndicator(),
+                            )
+                        );
+                      }
+                  )
+                ]
+            )
         ),
         SearchEntityManager()
       ][currentPageIndex]
